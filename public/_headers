@@ -1,0 +1,12 @@
+# Cloudflare Pages security headers (applied to every response).
+# Embedding a player later (Bandcamp, YouTube, Spotify)? Add its domain to frame-src.
+/*
+  Content-Security-Policy: default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; font-src 'self'; frame-src 'none'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'; frame-ancestors 'none'; upgrade-insecure-requests
+  # HSTS for the apex only. Add "; includeSubDomains" once every DNS record in the
+  # zone is proxied (orange cloud), or set zone-wide HSTS in Cloudflare SSL/TLS instead.
+  Strict-Transport-Security: max-age=31536000
+  X-Content-Type-Options: nosniff
+  X-Frame-Options: DENY
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=(), interest-cohort=()
+  Cross-Origin-Opener-Policy: same-origin

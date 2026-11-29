@@ -1,0 +1,20 @@
+# Build output and dependencies
+dist/
+.astro/
+node_modules/
+.wrangler/
+
+# Logs and OS clutter
+npm-debug.log*
+.DS_Store
+
+# Local-only notes
+CLAUDE.md
+
+# Secrets: never commit (see ~/.claude/CLAUDE.md)
+.env*
+!.env.example
+*.pem
+*.key
+secrets/
+kubeconfig
