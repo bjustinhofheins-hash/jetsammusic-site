@@ -1,35 +1,32 @@
 ---
-import '../styles/global.css';
+import { Image } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import logo from '../assets/jetsam-logo.png';
+import photo from '../assets/jetsam-dj.jpg';
 
 // ── Edit your content here ────────────────────────────────────────────
-// Everything below is placeholder text. Replace it, save, and the dev
-// server reloads. Public info only: no home address or personal phone.
+// Save and the dev server reloads. Public info only: no home address,
+// personal phone or private email.
 
-const artist = 'JETSAM.';
-const tagline = 'Placeholder tagline: genre, city, one line about the sound.';
-const linksUrl = 'https://links.jetsammusic.com';
-const bookingEmail = 'booking@jetsammusic.com'; // placeholder: set the real booking address
+const artist = 'jetsam.';
+const location = 'Salt Lake City';
+const linksUrl = '/links'; // links.jetsammusic.com will point here once switched over
+const bookingEmail = 'booking@jetsammusic.com';
 
 const bio = [
-  'Placeholder bio, first paragraph. Who you are, what you make, and how long you have been making it.',
-  'Second paragraph. Influences, notable shows or releases, what is coming next.',
+  'Jetsam is a Salt Lake City DJ and producer drawing on Chicago house and Detroit techno. You can expect deep grooves, hypnotic vocals, and driving bass lines. Music to keep the dance floor moving.',
 ];
 
-// Newest first. `url` = Bandcamp/Spotify/etc. link, or '' to hide the button.
-const releases = [
-  { title: 'Placeholder Single', type: 'Single', year: 2026, url: '' },
-  { title: 'Placeholder EP', type: 'EP', year: 2025, url: '' },
-  { title: 'First Release', type: 'Single', year: 2024, url: '' },
-];
+// Newest first. `url` = Bandcamp/Spotify/SoundCloud link, or '' to hide the button.
+// Example: { title: 'Track Name', type: 'Single', year: 2027, url: 'https://...' },
+const releases: { title: string; type: string; year: number; url: string }[] = [];
 
-// Dates as YYYY-MM-DD. Past shows are hidden automatically each time the
-// site is built (every push), so you only ever add, never delete.
-const shows = [
-  { date: '2026-12-12', venue: 'Placeholder Venue', city: 'City, ST', tickets: '' },
-  { date: '2027-01-23', venue: 'Another Venue', city: 'City, ST', tickets: '' },
-];
+// Dates as YYYY-MM-DD. Past shows hide automatically on each build (every push).
+// Example: { date: '2027-02-14', venue: 'Venue Name', city: 'Salt Lake City, UT', tickets: '' },
+const shows: { date: string; venue: string; city: string; tickets: string }[] = [];
 // ──────────────────────────────────────────────────────────────────────
 
+const description = bio.join(' ');
 const today = new Date().toISOString().slice(0, 10);
 const upcoming = shows
   .filter((s) => s.date >= today)
@@ -37,68 +34,57 @@ const upcoming = shows
 
 const fmt = (iso: string) => {
   const d = new Date(`${iso}T12:00:00Z`);
-  return {
-    month: d.toLocaleString('en-US', { month: 'short', timeZone: 'UTC' }),
-    day: d.toLocaleString('en-US', { day: '2-digit', timeZone: 'UTC' }),
-    weekday: d.toLocaleString('en-US', { weekday: 'short', timeZone: 'UTC' }),
-  };
+  const opt = (o: Intl.DateTimeFormatOptions) => d.toLocaleString('en-US', { ...o, timeZone: 'UTC' });
+  return { month: opt({ month: 'short' }), day: opt({ day: '2-digit' }), weekday: opt({ weekday: 'short' }) };
 };
 ---
 
-<!doctype html>
-<html lang="en">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>{artist}</title>
-    <meta name="description" content={tagline} />
-    <meta name="color-scheme" content="dark" />
-    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-    <link rel="canonical" href={Astro.site} />
-    <meta property="og:title" content={artist} />
-    <meta property="og:description" content={tagline} />
-    <meta property="og:url" content={Astro.site} />
-    <meta property="og:type" content="website" />
-  </head>
-  <body>
+<Base title={`${artist} | DJ & producer, ${location}`} description={description}>
     <header class="nav">
-      <a class="nav-mark" href="#top">{artist}</a>
-      <nav aria-label="Sections">
-        <a href="#about">About</a>
-        <a href="#releases">Releases</a>
-        <a href="#shows">Shows</a>
-        <a href={linksUrl}>Links</a>
-      </nav>
+      <a class="wordmark" href="#top">{artist}</a>
     </header>
 
     <main id="top">
       <section class="hero">
-        <h1>{artist}</h1>
-        <p class="tagline">{tagline}</p>
+        <h1>
+          <Image src={logo} alt={artist} width={420} densities={[1, 2]} class="logo" loading="eager" />
+        </h1>
+        <p class="where">DJ & producer · {location}</p>
         <div class="cta">
-          <a class="btn btn-primary" href="#releases">Listen</a>
-          <a class="btn" href={linksUrl}>All links ↗</a>
-        </div>
-        <a class="scroll-hint" href="#about" aria-label="Scroll to about">↓</a>
-      </section>
-
-      <section id="about" class="section">
-        <h2>About</h2>
-        <div class="prose">
-          {bio.map((p) => <p>{p}</p>)}
+          <a class="btn btn-primary" href={linksUrl}>Listen & follow</a>
+          <a class="btn" href="#contact">Booking</a>
         </div>
       </section>
 
-      <section id="releases" class="section">
-        <h2>Releases</h2>
-        <ul class="releases">
-          {
-            releases.map((r) => (
-              <li class="release">
-                <div class="cover" aria-hidden="true">
-                  <span>{r.title.slice(0, 1)}</span>
-                </div>
-                <div class="release-meta">
+      <section id="about" class="section about">
+        <div class="photo-wrap">
+          <Image
+            src={photo}
+            alt="Jetsam playing a DJ set"
+            widths={[480, 800, 1200]}
+            sizes="(max-width: 48rem) 100vw, 24rem"
+            class="photo"
+          />
+        </div>
+        <div>
+          <h2>About</h2>
+          <div class="prose">
+            {bio.map((p) => <p>{p}</p>)}
+          </div>
+        </div>
+      </section>
+
+      <section id="music" class="section">
+        <h2>Music</h2>
+        {
+          releases.length === 0 ? (
+            <p class="empty">
+              New music in the works. Follow along on the <a href={linksUrl}>links page</a> to hear it first.
+            </p>
+          ) : (
+            <ul class="releases">
+              {releases.map((r) => (
+                <li class="release">
                   <h3>{r.title}</h3>
                   <p>
                     {r.type} · {r.year}
@@ -108,18 +94,20 @@ const fmt = (iso: string) => {
                       Listen ↗
                     </a>
                   )}
-                </div>
-              </li>
-            ))
-          }
-        </ul>
+                </li>
+              ))}
+            </ul>
+          )
+        }
       </section>
 
       <section id="shows" class="section">
-        <h2>Upcoming shows</h2>
+        <h2>Shows</h2>
         {
           upcoming.length === 0 ? (
-            <p class="muted">No shows announced right now. Check back soon.</p>
+            <p class="empty">
+              No dates announced right now. Want jetsam. at your event? <a href="#contact">Get in touch</a>.
+            </p>
           ) : (
             <ul class="shows">
               {upcoming.map((s) => {
@@ -152,9 +140,9 @@ const fmt = (iso: string) => {
       </section>
     </main>
 
-    <footer class="footer">
-      <p>Booking: <a href={`mailto:${bookingEmail}`}>{bookingEmail}</a></p>
+    <footer id="contact" class="footer">
+      <h2>Booking</h2>
+      <p><a class="email" href={`mailto:${bookingEmail}`}>{bookingEmail}</a></p>
       <p class="muted small">© {new Date().getFullYear()} {artist}</p>
     </footer>
-  </body>
-</html>
+</Base>

@@ -1,6 +1,6 @@
 # jetsammusic.com
 
-One-page artist site for Jetsam: home and bio up top, then releases and upcoming shows as you scroll. Built with [Astro](https://astro.build) as a fully static site and hosted on Cloudflare Pages (free tier). Links stay on the LinkStack page at `links.jetsammusic.com`. That runs separately and this repo doesn't touch it.
+Artist site for Jetsam: a one-page home (bio, music, shows, booking) plus a link-in-bio page at `/links`. Built with [Astro](https://astro.build) as a fully static site and hosted on Cloudflare Pages (free tier). The `/links` page replaces the LinkStack app; see [Switching links.jetsammusic.com over](#switching-linksjetsammusiccom-over).
 
 ## Local development
 
@@ -15,7 +15,10 @@ npm run preview  # serve the built dist/ locally
 
 ## Editing content
 
-Page text is in `src/pages/index.astro`. Releases and shows are short lists at the top of that file, so adding a show means adding one line. Images go in `public/`.
+- **Home page:** `src/pages/index.astro`. Bio, releases and shows are short lists at the top of the file, so adding a show means adding one line. Past shows hide automatically on the next build.
+- **Links page:** `src/pages/links.astro`. One line per button, top to bottom; `featured: true` makes a button mint.
+- **Shared `<head>` (title, share image, favicon):** `src/layouts/Base.astro`. **Styles:** `src/styles/global.css`.
+- **Images:** `src/assets/` (optimized at build time) or `public/` (served as-is). Strip metadata before adding photos (`exiftool -all= photo.jpg`): phone photos can carry GPS location.
 
 ## Deploy (Cloudflare Pages)
 
@@ -35,6 +38,24 @@ Every push to `main` deploys automatically once the repo is connected. Branches 
 6. The existing tunnel and `links.` record are not affected. Before step 5, check the zone's DNS has no old apex (`@`) record pointing elsewhere.
 
 The site has no secrets, server code or forms, so no API tokens or environment secrets are needed.
+
+### Switching links.jetsammusic.com over
+
+Today `links.jetsammusic.com` is served by LinkStack in Docker on JLab (`module "linkstack"` in `~/homelab-tf`) through a Cloudflare Tunnel. Switch in this order so the link in your bio never breaks:
+
+1. **Get the main site live first** (steps above) and check `https://jetsammusic.com/links` works.
+2. **Redirect the subdomain.** Cloudflare dashboard → jetsammusic.com → **Rules** → **Redirect Rules** → **Create rule**:
+   - When: Hostname equals `links.jetsammusic.com`
+   - Then: Static redirect to `https://jetsammusic.com/links`, status **301**, preserve query string off.
+
+   The existing `links` DNS record is already proxied (orange cloud), so the rule takes effect immediately, before traffic ever reaches the tunnel.
+3. **Test** `links.jetsammusic.com` in a private window and from your phone on mobile data. It should land on the new page.
+4. **Retire LinkStack** (in `~/homelab-tf`, not this repo), only after step 3 works:
+   - Zero Trust dashboard → **Networks** → **Tunnels** → your tunnel → remove the `links.jetsammusic.com` public hostname. If it was the only one (it is today), you can delete the tunnel and the `cloudflared` module too.
+   - Cloudflare deletes the tunnel's DNS record with it. The redirect rule needs *a* proxied record for `links`, so add `AAAA links 100::` with proxy **on** (a standard placeholder; traffic never reaches it).
+   - Remove `module "linkstack"` (and its volume) from `main.tf`, run `terraform plan`, review, then `terraform apply` yourself. The LinkStack volume holds its database: export anything you want to keep first.
+
+After that, nothing on JLab is reachable from the internet.
 
 ### Security headers
 

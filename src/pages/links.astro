@@ -1,0 +1,46 @@
+---
+import { Image } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import logo from '../assets/jetsam-logo.png';
+
+// ── Edit your links here ──────────────────────────────────────────────
+// Top to bottom, in the order shown. `featured: true` makes a button mint
+// (use it for the one thing you want people to click right now).
+// Public info only.
+
+const links: { label: string; url: string; featured?: boolean }[] = [
+  { label: 'SoundCloud', url: 'https://soundcloud.com/jetsam-music-615664996', featured: true },
+  { label: 'Instagram', url: 'https://www.instagram.com/jetsam.music/' },
+  { label: 'Booking: booking@jetsammusic.com', url: 'mailto:booking@jetsammusic.com' },
+];
+// ──────────────────────────────────────────────────────────────────────
+
+const isExternal = (url: string) => url.startsWith('http');
+---
+
+<Base title="jetsam. | Links" description="Listen, follow and book jetsam., a DJ and producer from Salt Lake City.">
+  <main class="links-page">
+    <a href="/" class="links-logo" aria-label="jetsam. home">
+      <Image src={logo} alt="jetsam." width={176} densities={[1, 2]} loading="eager" />
+    </a>
+    <p class="where">DJ & producer · Salt Lake City</p>
+
+    <ul class="link-list">
+      {
+        links.map((l) => (
+          <li>
+            <a
+              class:list={['btn', 'link-btn', { 'btn-primary': l.featured }]}
+              href={l.url}
+              {...(isExternal(l.url) ? { rel: 'noopener noreferrer' } : {})}
+            >
+              {l.label}
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+
+    <a class="back" href="/">jetsammusic.com</a>
+  </main>
+</Base>
