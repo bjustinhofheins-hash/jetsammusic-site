@@ -1,0 +1,17 @@
+// Cloudflare Workers config: serve the built static site (dist/) with no server code.
+// Security headers come from public/_headers, which is copied into dist/.
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "jetsammusic-site",
+  "compatibility_date": "2026-11-01",
+  "assets": {
+    "directory": "./dist",
+    // Unknown paths get a real 404, not the home page.
+    "not_found_handling": "none"
+  },
+  // Turn on the *.workers.dev test address and per-branch preview URLs.
+  "workers_dev": true,
+  "preview_urls": true,
+  // No anonymous usage telemetry from the wrangler CLI.
+  "send_metrics": false
+}

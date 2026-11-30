@@ -1,4 +1,4 @@
-# Cloudflare Pages security headers (applied to every response).
+# Cloudflare security headers (applied to every response; works for Workers static assets).
 # Embedding a player later (Bandcamp, YouTube, Spotify)? Add its domain to frame-src.
 /*
   Content-Security-Policy: default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; font-src 'self'; frame-src 'none'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'; frame-ancestors 'none'; upgrade-insecure-requests

@@ -1,6 +1,6 @@
 # jetsammusic.com
 
-Artist site for Jetsam: a one-page home (bio, music, shows, booking) plus a link-in-bio page at `/links`. Built with [Astro](https://astro.build) as a fully static site and hosted on Cloudflare Pages (free tier). The `/links` page replaces the LinkStack app; see [Switching links.jetsammusic.com over](#switching-linksjetsammusiccom-over).
+Artist site for Jetsam: a one-page home (bio, music, shows, booking) plus a link-in-bio page at `/links`. Built with [Astro](https://astro.build) as a fully static site and hosted on Cloudflare Workers as static assets (free tier). The `/links` page replaces the LinkStack app; see [Switching links.jetsammusic.com over](#switching-linksjetsammusiccom-over).
 
 ## Local development
 
@@ -20,24 +20,27 @@ npm run preview  # serve the built dist/ locally
 - **Shared `<head>` (title, share image, favicon):** `src/layouts/Base.astro`. **Styles:** `src/styles/global.css`.
 - **Images:** `src/assets/` (optimized at build time) or `public/` (served as-is). Strip metadata before adding photos (`exiftool -all= photo.jpg`): phone photos can carry GPS location.
 
-## Deploy (Cloudflare Pages)
+## Deploy (Cloudflare Workers, static assets)
 
-Every push to `main` deploys automatically once the repo is connected. Branches and pull requests get their own preview URLs.
+Cloudflare now hosts static sites through **Workers** (the old separate "Pages" product is folded in). `wrangler.jsonc` tells it to serve the built `dist/` folder with no server code. Every push to `main` deploys automatically once the repo is connected; other branches get their own preview URLs.
+
+Check a deploy locally without uploading anything: `npm run build && npx wrangler deploy --dry-run`.
 
 ### One-time setup (in the Cloudflare dashboard)
 
-1. Create a GitHub repo (private is fine) and push this one to it.
-2. Cloudflare dashboard → **Workers & Pages** → **Create** → **Pages** → **Connect to Git**. Authorize the Cloudflare GitHub app for **this repo only** (choose "Only select repositories").
-3. Build settings:
-   - Framework preset: **Astro**
+1. Cloudflare dashboard → your **account** (not the domain) → **Workers & Pages** → **Create application** → **Connect GitHub**. Authorize the Cloudflare GitHub app for **this repo only** ("Only select repositories" → `jetsammusic-site`).
+2. Settings:
+   - Project name: `jetsammusic-site` (must match `name` in `wrangler.jsonc`)
    - Build command: `npm run build`
-   - Build output directory: `dist`
-   - Environment variable: `NODE_VERSION` = the version in `.nvmrc`
-4. **Save and Deploy**. You get a `*.pages.dev` URL. Check the site there first.
-5. Project → **Custom domains** → **Set up a custom domain** → `jetsammusic.com`. The zone is already on Cloudflare, so the DNS record is created for you. Repeat for `www.jetsammusic.com` if you want it, then add a redirect rule from `www` to the apex.
-6. The existing tunnel and `links.` record are not affected. Before step 5, check the zone's DNS has no old apex (`@`) record pointing elsewhere.
+   - Deploy command: `npx wrangler deploy`
+   - Non-production branch deploy command: `npx wrangler versions upload`
+   - Root directory: `/` (leave blank)
+   - Build variable: `NODE_VERSION` = the version in `.nvmrc`
+3. **Deploy**. You get a `jetsammusic-site.<your-subdomain>.workers.dev` URL. Check the site there first, on your phone too.
+4. Project → **Settings** → **Domains & Routes** → **Add** → **Custom domain** → `jetsammusic.com`. The zone is already on Cloudflare, so the DNS record is created for you. Repeat for `www.jetsammusic.com` if you want it, then add a redirect rule from `www` to the apex.
+5. The existing tunnel and `links.` record are not affected. Before step 4, check the zone's DNS has no old apex (`@`) record pointing elsewhere.
 
-The site has no secrets, server code or forms, so no API tokens or environment secrets are needed.
+The site has no secrets, server code or forms, so no API tokens or environment secrets are needed. The Cloudflare build gets its deploy permission from the GitHub connection; never put a Cloudflare API token in this repo.
 
 ### Switching links.jetsammusic.com over
 
