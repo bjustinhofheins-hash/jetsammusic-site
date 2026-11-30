@@ -9,6 +9,7 @@ import logo from '../assets/jetsam-logo.png';
 // Public info only.
 
 const links: { label: string; url: string; featured?: boolean }[] = [
+  { label: 'jetsammusic.com', url: '/' },
   { label: 'SoundCloud', url: 'https://soundcloud.com/jetsam-music-615664996', featured: true },
   { label: 'Instagram', url: 'https://www.instagram.com/jetsam.music/' },
   { label: 'Booking: booking@jetsammusic.com', url: 'mailto:booking@jetsammusic.com' },
@@ -40,7 +41,5 @@ const isExternal = (url: string) => url.startsWith('http');
         ))
       }
     </ul>
-
-    <a class="back" href="/">jetsammusic.com</a>
   </main>
 </Base>

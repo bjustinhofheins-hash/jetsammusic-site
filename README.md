@@ -33,7 +33,7 @@ Check a deploy locally without uploading anything: `npm run build && npx wrangle
    - Project name: `jetsammusic-site` (must match `name` in `wrangler.jsonc`)
    - Build command: `npm run build`
    - Deploy command: `npx wrangler deploy`
-   - Non-production branch deploy command: `npx wrangler versions upload`
+   - Preview / non-production branch command: `npx wrangler preview` (Cloudflare's default; open beta, branch previews only. Fallback: `npx wrangler versions upload`)
    - Root directory: `/` (leave blank)
    - Build variable: `NODE_VERSION` = the version in `.nvmrc`
 3. **Deploy**. You get a `jetsammusic-site.<your-subdomain>.workers.dev` URL. Check the site there first, on your phone too.

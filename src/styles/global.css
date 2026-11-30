@@ -353,18 +353,6 @@ img {
   font-size: 1rem;
 }
 
-.back {
-  margin-top: auto;
-  padding-top: 3rem;
-  color: var(--muted);
-  font-size: 0.85rem;
-  text-decoration: none;
-}
-
-.back:hover {
-  color: var(--accent);
-}
-
 @media (max-width: 48rem) {
   .about {
     grid-template-columns: 1fr;
