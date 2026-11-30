@@ -1,6 +1,6 @@
 # jetsammusic.com
 
-Artist site for Jetsam: a one-page home (bio, music, shows, booking) plus a link-in-bio page at `/links`. Built with [Astro](https://astro.build) as a fully static site and hosted on Cloudflare Workers as static assets (free tier). The `/links` page replaces the LinkStack app; see [Switching links.jetsammusic.com over](#switching-linksjetsammusiccom-over).
+Artist site for Jetsam: a one-page home (bio, music, shows, booking) plus a link-in-bio page at `/links`. Built with [Astro](https://astro.build) as a fully static site and hosted on Cloudflare Workers as static assets (free tier). Live at **https://jetsammusic.com**; see [How the domain is set up](#how-the-domain-is-set-up).
 
 ## Local development
 
@@ -37,28 +37,25 @@ Check a deploy locally without uploading anything: `npm run build && npx wrangle
    - Root directory: `/` (leave blank)
    - Build variable: `NODE_VERSION` = the version in `.nvmrc`
 3. **Deploy**. You get a `jetsammusic-site.<your-subdomain>.workers.dev` URL. Check the site there first, on your phone too.
-4. Project → **Settings** → **Domains & Routes** → **Add** → **Custom domain** → `jetsammusic.com`. The zone is already on Cloudflare, so the DNS record is created for you. Repeat for `www.jetsammusic.com` if you want it, then add a redirect rule from `www` to the apex.
-5. The existing tunnel and `links.` record are not affected. Before step 4, check the zone's DNS has no old apex (`@`) record pointing elsewhere.
+4. Project → **Settings** → **Domains & Routes** → **Add** → **Custom domain** → leave the subdomain empty for the root domain (`jetsammusic.com`), enable for production. Cloudflare creates the DNS record and certificate. Any old apex (`@`) records must be deleted first.
 
-The site has no secrets, server code or forms, so no API tokens or environment secrets are needed. The Cloudflare build gets its deploy permission from the GitHub connection; never put a Cloudflare API token in this repo.
+The site has no secrets, server code or forms, so no API tokens or environment secrets are needed. The Cloudflare build uses a deploy token Cloudflare created for this project during setup and keeps internally; never put a Cloudflare API token in this repo.
 
-### Switching links.jetsammusic.com over
+## How the domain is set up
 
-Today `links.jetsammusic.com` is served by LinkStack in Docker on JLab (`module "linkstack"` in `~/homelab-tf`) through a Cloudflare Tunnel. Switch in this order so the link in your bio never breaks:
+All of this lives in the Cloudflare dashboard (zone `jetsammusic.com`), not in this repo.
 
-1. **Get the main site live first** (steps above) and check `https://jetsammusic.com/links` works.
-2. **Redirect the subdomain.** Cloudflare dashboard → jetsammusic.com → **Rules** → **Redirect Rules** → **Create rule**:
-   - When: Hostname equals `links.jetsammusic.com`
-   - Then: Static redirect to `https://jetsammusic.com/links`, status **301**, preserve query string off.
+| Address | How it works |
+|---|---|
+| `jetsammusic.com` | Custom domain on the `jetsammusic-site` Worker. |
+| `www.jetsammusic.com` | DNS: `CNAME www → jetsammusic.com`, **proxied**. Redirect rule (template "Redirect from WWW to root"): `https://www.*` → `https://{1}`, 301. |
+| `links.jetsammusic.com` | DNS: `AAAA links 100::`, **proxied** (placeholder; traffic never reaches it). Redirect rule "links subdomain to /links": Hostname equals `links.jetsammusic.com` → static `https://jetsammusic.com/links/`, 301, query string not kept. Every path redirects, including old LinkStack URLs. |
+| `jetsammusic-site.bjustinhofheins.workers.dev` | Test address. Can be turned off under the Worker's **Settings → Domains & Routes**. |
+| Email (`booking@`) | Cloudflare Email Routing (MX `route1/2/3.mx.cloudflare.net`). Don't touch the MX/TXT records. |
 
-   The existing `links` DNS record is already proxied (orange cloud), so the rule takes effect immediately, before traffic ever reaches the tunnel.
-3. **Test** `links.jetsammusic.com` in a private window and from your phone on mobile data. It should land on the new page.
-4. **Retire LinkStack** (in `~/homelab-tf`, not this repo), only after step 3 works:
-   - Zero Trust dashboard → **Networks** → **Tunnels** → your tunnel → remove the `links.jetsammusic.com` public hostname. If it was the only one (it is today), you can delete the tunnel and the `cloudflared` module too.
-   - Cloudflare deletes the tunnel's DNS record with it. The redirect rule needs *a* proxied record for `links`, so add `AAAA links 100::` with proxy **on** (a standard placeholder; traffic never reaches it).
-   - Remove `module "linkstack"` (and its volume) from `main.tf`, run `terraform plan`, review, then `terraform apply` yourself. The LinkStack volume holds its database: export anything you want to keep first.
+Other zone settings: **Always Use HTTPS** is on (SSL/TLS → Edge Certificates). Cloudflare's bot "JavaScript detections" injects an inline script that the CSP blocks; harmless, or turn it off under Security → Bots.
 
-After that, nothing on JLab is reachable from the internet.
+**History (2026-11-29):** `links.jetsammusic.com` used to be LinkStack in Docker on JLab behind a Cloudflare Tunnel. It was replaced by this site's `/links` page; LinkStack, the `cloudflared` connector and the `jlab` tunnel were removed (see `homelab-tf`). GoDaddy leftover DNS records (apex parking `A` records, `www`, `pay` → GoDaddy pay links) were deleted at the same time.
 
 ### Security headers
 
