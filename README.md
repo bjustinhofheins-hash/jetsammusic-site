@@ -22,7 +22,7 @@ npm run preview  # serve the built dist/ locally
 
 ## Deploy (Cloudflare Workers, static assets)
 
-Cloudflare now hosts static sites through **Workers** (the old separate "Pages" product is folded in). `wrangler.jsonc` tells it to serve the built `dist/` folder with no server code. Every push to `main` deploys automatically once the repo is connected; other branches get their own preview URLs.
+Cloudflare now hosts static sites through **Workers** (the old separate "Pages" product is folded in). `wrangler.jsonc` tells it to serve the built `dist/` folder with no server code. Every push to `main` deploys automatically once the repo is connected. The `*.workers.dev` test address and preview URLs are turned off in `wrangler.jsonc`, so the site is only served at `jetsammusic.com`.
 
 Check a deploy locally without uploading anything: `npm run build && npx wrangler deploy --dry-run`.
 
@@ -50,7 +50,6 @@ All of this lives in the Cloudflare dashboard (zone `jetsammusic.com`), not in t
 | `jetsammusic.com` | Custom domain on the `jetsammusic-site` Worker. |
 | `www.jetsammusic.com` | DNS: `CNAME www → jetsammusic.com`, **proxied**. Redirect rule (template "Redirect from WWW to root"): `https://www.*` → `https://{1}`, 301. |
 | `links.jetsammusic.com` | DNS: `AAAA links 100::`, **proxied** (placeholder; traffic never reaches it). Redirect rule "links subdomain to /links": Hostname equals `links.jetsammusic.com` → static `https://jetsammusic.com/links/`, 301, query string not kept. Every path redirects, including old LinkStack URLs. |
-| `jetsammusic-site.bjustinhofheins.workers.dev` | Test address. Can be turned off under the Worker's **Settings → Domains & Routes**. |
 | Email (`booking@`) | Cloudflare Email Routing (MX `route1/2/3.mx.cloudflare.net`). Don't touch the MX/TXT records. |
 
 Other zone settings: **Always Use HTTPS** is on (SSL/TLS → Edge Certificates). Cloudflare's bot "JavaScript detections" injects an inline script that the CSP blocks; harmless, or turn it off under Security → Bots.

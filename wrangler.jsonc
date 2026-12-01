@@ -9,9 +9,9 @@
     // Unknown paths get a real 404, not the home page.
     "not_found_handling": "none"
   },
-  // Turn on the *.workers.dev test address and per-branch preview URLs.
-  "workers_dev": true,
-  "preview_urls": true,
+  // No *.workers.dev test address or preview URLs: the site is served only at jetsammusic.com.
+  "workers_dev": false,
+  "preview_urls": false,
   // No anonymous usage telemetry from the wrangler CLI.
   "send_metrics": false
 }
